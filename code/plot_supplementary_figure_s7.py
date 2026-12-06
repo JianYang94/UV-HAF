@@ -43,7 +43,7 @@ def style_map(ax):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--repo-root",type=Path,default=Path(__file__).resolve().parent.parent)
+    p.add_argument("--repo-root",type=Path,default=Path(__file__).resolve().parent.parent.parent)
     p.add_argument("--output-dir",type=Path,default=None)
     a=p.parse_args(); repo=a.repo_root.resolve(); out=(a.output_dir or repo/"figures").resolve(); out.mkdir(parents=True,exist_ok=True)
     source=repo/"data"/"derived"/"Extended_Data_Figure_3_source_fields_0p5deg.npz"
@@ -63,7 +63,7 @@ def main():
     cmap=LinearSegmentedColormap.from_list("driver",["#2166ac","#67a9cf","#d1e5f0","#f7f7f7","#fddbc7","#ef8a62","#b2182b"],N=256)
     norm=TwoSlopeNorm(vmin=-2.4,vcenter=0,vmax=2.4)
     proj=ccrs.PlateCarree(central_longitude=-90); trans=ccrs.PlateCarree()
-    fig=plt.figure(figsize=(10.8,5.80))
+    fig=plt.figure(figsize=(10.8075,5.78))
     gs=fig.add_gridspec(3,3,left=.060,right=.985,bottom=.125,top=.960,
                         wspace=.105,hspace=.30)
     axes=np.empty((3,2),object); m=None
@@ -75,10 +75,16 @@ def main():
                             transform=trans,rasterized=True)
             ax.coastlines(resolution="110m",linewidth=.48,color="black"); style_map(ax)
             letter=chr(ord('a')+r+3*c)
-            ax.text(0,1.032,letter,transform=ax.transAxes,ha="left",va="bottom",fontsize=10.5,fontweight="bold",clip_on=False)
-            ax.text(.5,1.032,f"{means[(p0,f)]:+.3f}".replace("-","−"),transform=ax.transAxes,ha="center",va="bottom",fontsize=8,clip_on=False)
-    # Match the compact two-column map figures: retain the left column and shift the right one left.
-    for r in range(3): axes[r,1].set_position(axes[r,1].get_position().translated(-.020,0))
+            ax.text(.085,.990,letter,transform=ax.transAxes,ha="left",va="top",fontsize=10.5,fontweight="bold",clip_on=True)
+    # Reuse the established Figure S6 spacing exactly: lift the second and
+    # third rows by 0.025 and 0.050 figure units, respectively.  The second
+    # map column also follows the same compact horizontal shift.
+    for row in range(3):
+        row_lift = 0.025 * row
+        left_pos = axes[row,0].get_position()
+        right_pos = axes[row,1].get_position()
+        axes[row,0].set_position(left_pos.translated(0.0, row_lift))
+        axes[row,1].set_position(right_pos.translated(-0.028, row_lift))
     fig.canvas.draw()
     for c in range(2):
         pos=axes[2,c].get_position(); cax=fig.add_axes([pos.x0+.055*pos.width,pos.y0-.047,.89*pos.width,.012])
@@ -102,24 +108,39 @@ def main():
         if i==2: ax.set_xlabel("Year")
         ax.tick_params(direction="out",top=True,right=True,length=3,width=.65)
         for sp in ax.spines.values(): sp.set_visible(True)
-        ax.legend(frameon=True,fancybox=False,loc="upper left",ncol=3,
+        ax.legend(frameon=False,fancybox=False,loc="upper left",ncol=3,
+                  bbox_to_anchor=(.075,.985),
                   borderpad=.30,handlelength=1.7,columnspacing=.75,
-                  handletextpad=.4,edgecolor="#333",framealpha=.96,
-                  fontsize=6.7)
-        ax.text(-.12,1.035,chr(ord('g')+i),transform=ax.transAxes,
-                fontsize=10.5,fontweight="bold",va="bottom")
-    curve_axes[1].set_ylabel("Mean contribution to CHS over land", fontsize=7.2, labelpad=5)
+                  handletextpad=.4,fontsize=6.7)
+        # Match this curve panel to the corresponding map row exactly.  Only
+        # its vertical position and height are taken from the map; the curve
+        # column's x position and width remain unchanged.
+        curve_pos = ax.get_position()
+        row_pos = axes[i,1].get_position()
+        # Move only the third column.  Keep a compact, explicit gap from the
+        # second-column map for ticks and the shared vertical label.
+        curve_x0 = row_pos.x1 + .064
+        ax.set_position([curve_x0, row_pos.y0, curve_pos.width, row_pos.height])
+        ax.text(.975,.900,chr(ord('g')+i),transform=ax.transAxes,
+                fontsize=10.5,fontweight="bold",ha="right",va="top",clip_on=True)
+    # A column-level y label avoids forcing the long label into the relatively
+    # short h panel, where it would intrude into g and i.
+    gpos = curve_axes[0].get_position()
+    ipos = curve_axes[2].get_position()
+    map_right = max(axes[row,1].get_position().x1 for row in range(3))
+    fig.text(map_right + .019, (gpos.y1+ipos.y0)/2,
+             "Mean contribution to CHS",
+             rotation=90, ha="center", va="center", fontsize=7.2)
     note_kw=dict(ha="center",va="center",fontsize=6.2,linespacing=1.05,zorder=7)
-    for ax in curve_axes:
-        ax.text(2020,1.015,"Reference period",transform=ax.get_xaxis_transform(),
-                ha="center",va="bottom",fontsize=6.3,fontweight="normal",
-                zorder=7,clip_on=False)
-        ax.text(2050.5,1.015,"Mid-century",transform=ax.get_xaxis_transform(),
-                ha="center",va="bottom",fontsize=6.3,fontweight="normal",
-                zorder=7,clip_on=False)
-        ax.text(2090.5,1.015,"Late-century",transform=ax.get_xaxis_transform(),
-                ha="center",va="bottom",fontsize=6.3,fontweight="normal",
-                zorder=7,clip_on=False)
+    curve_axes[0].text(2020,1.015,"Reference period",transform=curve_axes[0].get_xaxis_transform(),
+                       ha="center",va="bottom",fontsize=6.3,fontweight="normal",
+                       zorder=7,clip_on=False)
+    curve_axes[0].text(2050.5,1.015,"Mid-century",transform=curve_axes[0].get_xaxis_transform(),
+                       ha="center",va="bottom",fontsize=6.3,fontweight="normal",
+                       zorder=7,clip_on=False)
+    curve_axes[0].text(2090.5,1.015,"Late-century",transform=curve_axes[0].get_xaxis_transform(),
+                       ha="center",va="bottom",fontsize=6.3,fontweight="normal",
+                       zorder=7,clip_on=False)
     curve_axes[0].text(2050,.61,"Aerosol\ncontribution\nrises",**note_kw)
     curve_axes[0].text(2090,.72,"Aerosol\nremains\nlargest",**note_kw)
     curve_axes[1].text(2050,.61,"Cloud\nbecomes\nleading",**note_kw)
@@ -129,7 +150,7 @@ def main():
     curve_axes[2].text(2050.5,.61,"Cloud dominates",**note_kw)
     curve_axes[2].text(2090,.57,"Ozone turns\npositive near\n2100",**note_kw)
 
-    stem="Extended_Data_Figure_3"
+    stem="Supplementary_Figure_S7"
     fig.savefig(out/f"{stem}.png",dpi=600,facecolor="white",bbox_inches="tight",pad_inches=.035)
     fig.savefig(out/f"{stem}.pdf",facecolor="white",bbox_inches="tight",pad_inches=.035)
     plt.close(fig); print(out/f"{stem}.png"); print(out/f"{stem}.pdf")

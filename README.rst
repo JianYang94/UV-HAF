@@ -14,8 +14,8 @@ analyses, threshold-crossing diagnostics and figure-generation programs.
 ``data/derived`` contains the serialized spectral emulator, its metadata, the
 biological action spectrum, final CRITIC weights and source data for the figures.
 The released Water Hazard Index and land mask are stored beside the code that
-loads them. ``figures`` contains the five main figures, three Extended Data
-figures and one supplementary figure used by the manuscript.
+loads them. ``figures`` contains the four main figures and seven supplementary
+figures used by the revised manuscript.
 ``environment`` contains the software requirements.
 
 External input data
@@ -60,17 +60,16 @@ Analysis sequence
    training series and calculate the fixed reference thresholds.
 5. Calculate CHS, HAF, the direct UV comparison, sensitivity tests and first
    persistent threshold crossing.
-6. Generate the five main figures, three Extended Data figures and one
-   supplementary figure.
+6. Generate the four main figures and seven supplementary figures.
 
 Final figure reproduction
 -------------------------
 
-The final manuscript filenames are ``Figure1`` to ``Figure5``,
-``Extended_Data_Figure_1`` to ``Extended_Data_Figure_3`` and
-``Supplementary_Figure_S1``. Figure 1 is an editable schematic whose canonical
-source is ``figures/Figure1.svg``; matching PDF and PNG exports are supplied.
-All data-driven figures are regenerated from the released source data by::
+The final manuscript filenames are ``Figure1`` to ``Figure4`` and
+``Supplementary_Figure_S1`` to ``Supplementary_Figure_S7``. Each figure has
+one dedicated plotting program. Supplementary Figure S1 is a conceptual
+workflow whose canonical verified exports are stored in ``data/derived``;
+all other figures are regenerated from the released source data by::
 
    python code/reproduce_final_figures.py --repo-root . --output-dir figures
 
@@ -85,18 +84,19 @@ PNGs without overwriting them, use::
 Figure-to-code mapping
 ----------------------
 
-``Figure1`` is a conceptual workflow, supplied as the editable vector source
-``figures/Figure1.svg`` with matching PDF and PNG exports. The data-driven
-figures map directly to the following programs:
+The one-to-one mapping is:
 
+* ``Figure1``: ``code/plot_figure1.py``
 * ``Figure2``: ``code/plot_figure2.py``
 * ``Figure3``: ``code/plot_figure3.py``
 * ``Figure4``: ``code/plot_figure4.py``
-* ``Figure5``: ``code/plot_figure5.py``
-* ``Extended_Data_Figure_1``: ``code/plot_extended_data_figure1.py``
-* ``Extended_Data_Figure_2``: ``code/plot_extended_data_figure2.py``
-* ``Extended_Data_Figure_3``: ``code/plot_extended_data_figure3.py``
 * ``Supplementary_Figure_S1``: ``code/plot_supplementary_figure_s1.py``
+* ``Supplementary_Figure_S2``: ``code/plot_supplementary_figure_s2.py``
+* ``Supplementary_Figure_S3``: ``code/plot_supplementary_figure_s3.py``
+* ``Supplementary_Figure_S4``: ``code/plot_supplementary_figure_s4.py``
+* ``Supplementary_Figure_S5``: ``code/plot_supplementary_figure_s5.py``
+* ``Supplementary_Figure_S6``: ``code/plot_supplementary_figure_s6.py``
+* ``Supplementary_Figure_S7``: ``code/plot_supplementary_figure_s7.py``
 
 Methodological order
 --------------------
@@ -114,7 +114,7 @@ Data products
 -------------
 
 The source data supplied for each figure reproduce the displayed values without
-requiring redistribution of the original CMIP6 files. Extended Data Figure 3
+requiring redistribution of the original CMIP6 files. Supplementary Figure S7
 source fields include the six counterfactual maps and nine-point trajectories
 used in the display. The annual UV cache is an intermediate product and can be
 regenerated from the public UKESM1-0-LL input. Released figure-source data,

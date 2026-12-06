@@ -62,8 +62,8 @@ def style_map_axis(ax):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Regenerate Extended Data Figure 2.")
-    default_root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Reformat former Extended Data Figure 2 as Figure S6.")
+    default_root = Path(__file__).resolve().parent.parent.parent
     parser.add_argument("--repo-root", type=Path, default=default_root)
     parser.add_argument("--output-dir", type=Path, default=None)
     return parser.parse_args()
@@ -166,9 +166,9 @@ def main():
 
     projection = ccrs.PlateCarree(central_longitude=-90)
     transform = ccrs.PlateCarree()
-    fig = plt.figure(figsize=(10.8075, 5.90))
+    fig = plt.figure(figsize=(10.8075, 5.78))
     grid = fig.add_gridspec(
-        3, 3, left=0.047, right=0.992, top=0.965, bottom=0.155,
+        3, 3, left=0.047, right=0.992, top=0.965, bottom=0.125,
         wspace=0.060, hspace=0.30,
     )
 
@@ -197,9 +197,9 @@ def main():
         ax.coastlines(resolution="110m", linewidth=0.42, color="black")
         style_map_axis(ax)
         ax.text(
-            0.0, 1.035, chr(ord("a") + row), transform=ax.transAxes,
-            ha="left", va="bottom", fontsize=10.5, fontweight="bold",
-            clip_on=False,
+            0.085, 0.990, chr(ord("a") + row), transform=ax.transAxes,
+            ha="left", va="top", fontsize=10.5, fontweight="bold",
+            clip_on=True,
         )
 
     for col, period in enumerate(PERIODS, start=1):
@@ -216,24 +216,22 @@ def main():
             ax.coastlines(resolution="110m", linewidth=0.42, color="black")
             style_map_axis(ax)
             ax.text(
-                0.0, 1.035, chr(ord("a") + row + 3 * col),
-                transform=ax.transAxes, ha="left", va="bottom", fontsize=10.5,
-                fontweight="bold", clip_on=False,
-            )
-            value = f"{uv_means[(scenario, period)]:+.3f}".replace("-", "−")
-            ax.text(
-                0.5, 1.035, value, transform=ax.transAxes, ha="center",
-                va="bottom", fontsize=8.0, clip_on=False,
+                0.085, 0.990, chr(ord("a") + row + 3 * col),
+                transform=ax.transAxes, ha="left", va="top", fontsize=10.5,
+                fontweight="bold", clip_on=True,
             )
 
-    # Keep the first column fixed and move only the following columns left.
-    # The offsets preserve the same physical inter-column spacing used in the
-    # revised two-column main figures despite this figure's wider canvas.
+    # Preserve the original map geometry. Bring the second and third columns
+    # slightly left, and lift the lower rows to remove excess whitespace while
+    # retaining clear separation between axes and colour bars.
     for row in range(3):
+        left_pos = axes[row, 0].get_position()
         middle_pos = axes[row, 1].get_position()
         right_pos = axes[row, 2].get_position()
-        axes[row, 1].set_position(middle_pos.translated(-0.028, 0.0))
-        axes[row, 2].set_position(right_pos.translated(-0.056, 0.0))
+        row_lift = 0.025 * row
+        axes[row, 0].set_position(left_pos.translated(0.0, row_lift))
+        axes[row, 1].set_position(middle_pos.translated(-0.028, row_lift))
+        axes[row, 2].set_position(right_pos.translated(-0.056, row_lift))
 
     fig.canvas.draw()
     bottom_left = axes[2, 0].get_position()
@@ -276,8 +274,8 @@ def main():
             labels=["−4", "−2", "0", "2", "4"],
         )
 
-    png = output / "Extended_Data_Figure_2.png"
-    pdf = output / "Extended_Data_Figure_2.pdf"
+    png = output / "Supplementary_Figure_S6.png"
+    pdf = output / "Supplementary_Figure_S6.pdf"
     fig.savefig(png, dpi=600, facecolor="white", bbox_inches="tight", pad_inches=0.035)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.035)
     plt.close(fig)

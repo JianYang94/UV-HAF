@@ -6,6 +6,8 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+.runtime_py/
+.piptmp/
 .env
 .env.*
 .DS_Store
@@ -24,6 +26,7 @@ manuscript/
 *.bak
 *.swp
 *.zip
+!data/derived/regionmask_cache/v0.13.0/IPCC-WGI-reference-regions-v4.zip
 *.md
 *.docx
 *.doc

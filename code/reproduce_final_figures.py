@@ -13,13 +13,17 @@ from PIL import Image, ImageChops
 
 
 JOBS = (
+    ("plot_figure1.py", "Figure1"),
     ("plot_figure2.py", "Figure2"),
     ("plot_figure3.py", "Figure3"),
     ("plot_figure4.py", "Figure4"),
-    ("plot_figure5.py", "Figure5"),
-    ("plot_extended_data_figure1.py", "Extended_Data_Figure_1"),
-    ("plot_extended_data_figure2.py", "Extended_Data_Figure_2"),
-    ("plot_extended_data_figure3.py", "Extended_Data_Figure_3"),
+    ("plot_supplementary_figure_s1.py", "Supplementary_Figure_S1"),
+    ("plot_supplementary_figure_s2.py", "Supplementary_Figure_S2"),
+    ("plot_supplementary_figure_s3.py", "Supplementary_Figure_S3"),
+    ("plot_supplementary_figure_s4.py", "Supplementary_Figure_S4"),
+    ("plot_supplementary_figure_s5.py", "Supplementary_Figure_S5"),
+    ("plot_supplementary_figure_s6.py", "Supplementary_Figure_S6"),
+    ("plot_supplementary_figure_s7.py", "Supplementary_Figure_S7"),
 )
 
 
@@ -99,33 +103,6 @@ def main():
         if reference is not None:
             compare_png(png, reference / png.name)
 
-    supplementary = code / "plot_supplementary_figure_s1.py"
-    print(f"Running {supplementary.name}", flush=True)
-    subprocess.run(
-        [
-            sys.executable,
-            str(supplementary),
-            "--root",
-            str(root),
-            "--output",
-            str(output),
-        ],
-        check=True,
-    )
-    stem = "Supplementary_Figure_S1"
-    png = output / f"{stem}.png"
-    pdf = output / f"{stem}.pdf"
-    if not png.is_file() or not pdf.is_file():
-        raise RuntimeError(f"Missing output for {stem}")
-    check_pdf(pdf)
-    if reference is not None:
-        compare_png(png, reference / png.name)
-
-    for suffix in ("svg", "png", "pdf"):
-        schematic = root / "figures" / f"Figure1.{suffix}"
-        if not schematic.is_file():
-            raise RuntimeError(f"Missing Figure 1 schematic: {schematic}")
-    check_pdf(root / "figures" / "Figure1.pdf")
     print("All final figure files were generated and verified.")
 
 

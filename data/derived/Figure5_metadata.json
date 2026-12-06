@@ -1,5 +1,5 @@
 {
-  "figure": "Figure 5",
+  "figure": "Figure 4",
   "model": "UKESM1-0-LL r1i1p1f2",
   "years": [
     2015,
@@ -16,6 +16,6 @@
   "threshold_crossing_rule": "first of five consecutive years above tau",
   "antarctica": "displayed with B=0 and forced climate/UV; excluded from HAF and threshold",
   "content": "CHS7 first persistent threshold crossing and crossing-year change relative to CHS6",
-  "png": "Figure5.png",
-  "pdf": "Figure5.pdf"
+  "png": "Figure4.png",
+  "pdf": "Figure4.pdf"
 }
